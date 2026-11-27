@@ -25,6 +25,7 @@ export async function testCartApi() {
     skip('Create Empty Cart', 'Create empty cart', 'No variants available');
     skip('Create Cart With Lines', 'Create cart with lines', 'No variants available', ['lines=initial']);
     skip('Get Cart By ID', 'Get cart by ID', 'No variants available', ['method=get']);
+    skip('Get Cart Bundle Lines', 'Get bundle lines', 'No variants available', ['method=getBundleLines']);
     skip('Add Lines To Cart', 'Add lines', 'No variants available', ['method=addLines']);
     skip('Update Line Quantity', 'Update quantity', 'No variants available', ['method=updateLines']);
     skip('Update Cart Note', 'Update note', 'No variants available', ['method=updateNote']);
@@ -84,6 +85,20 @@ export async function testCartApi() {
     assertNotNull(cart.id, 'Cart should have ID');
     assertNotNull(cart.checkoutUrl, 'Cart should have checkout URL');
   }, ['method=get']);
+
+  // Test: Get bundle lines (non-bundle lines are excluded)
+  await test('Get Cart Bundle Lines', 'Fetch bundle lines of a cart', async () => {
+    if (!cartId) {
+      throw new Error('No cart ID available');
+    }
+    const result = await client.cart.getBundleLines(cartId);
+    assertNotNull(result instanceof APISuccess ? result.response : null, 'Should return bundle lines');
+    const lines = (result as APISuccess<typeof result.response>).response;
+    assert(Array.isArray(lines), 'Bundle lines should be an array');
+    for (const line of lines) {
+      assert(line.lineComponents.length > 0, 'Bundle line should have components');
+    }
+  }, ['method=getBundleLines']);
 
   // Test: Add lines to cart
   await test('Add Lines To Cart', 'Add line items to existing cart', async () => {

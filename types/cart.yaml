@@ -429,6 +429,65 @@ Cart:
     enum:
       - BUNDLE
 
+  ComponentizableCartLine:
+    type: object
+    description: 'A bundle line in the cart whose merchandise is made of component lines'
+    required:
+      - id
+      - quantity
+      - merchandise
+      - cost
+      - lineComponents
+    properties:
+      id:
+        type: string
+        description: 'Globally unique identifier'
+      quantity:
+        type: integer
+        description: 'The quantity of the bundle'
+      merchandise:
+        $ref: './types/cart.yaml#/Cart/Merchandise'
+        description: 'The bundle variant'
+      attributes:
+        type: array
+        items:
+          $ref: './types/common.yaml#/Common/Attribute'
+      cost:
+        $ref: './types/cart.yaml#/Cart/CartLineCost'
+      discountAllocations:
+        type: array
+        items:
+          $ref: './types/cart.yaml#/Cart/CartDiscountAllocation'
+      lineComponents:
+        type: array
+        items:
+          $ref: './types/cart.yaml#/Cart/CartLine'
+        description: 'The component lines that make up the bundle'
+
+  ComponentizableCartLineConnection:
+    type: object
+    description: 'List of bundle lines in a cart'
+    required:
+      - nodes
+    properties:
+      nodes:
+        type: array
+        items:
+          $ref: './types/cart.yaml#/Cart/ComponentizableCartLine'
+
+  CartBundleLines:
+    type: object
+    description: 'A cart narrowed to its bundle lines'
+    required:
+      - id
+      - lines
+    properties:
+      id:
+        type: string
+        description: 'Globally unique identifier'
+      lines:
+        $ref: './types/cart.yaml#/Cart/ComponentizableCartLineConnection'
+
   # Merchandise union type - can be ProductVariant or ComponentizableCartLine
   Merchandise:
     type: object

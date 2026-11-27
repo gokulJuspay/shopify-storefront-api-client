@@ -305,6 +305,9 @@ const cart = await client.cart.create({
 // Get existing
 const cart = await client.cart.get("gid://shopify/Cart/abc123");
 
+// Bundle lines with their component lines (non-bundle lines are excluded)
+const bundleLines = await client.cart.getBundleLines("gid://shopify/Cart/abc123");
+
 // Modify
 await client.cart.addLines(cartId, [{ merchandiseId: variantId, quantity: 1 }]);
 await client.cart.updateLines(cartId, [{ id: lineId, quantity: 3 }]);

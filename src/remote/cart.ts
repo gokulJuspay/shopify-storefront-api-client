@@ -1,7 +1,9 @@
 import type { APIResponse } from "typesafe-api-call";
+import { isJSON } from "type-decoder";
 import type { Executor } from "./executor";
 import {
   type Cart,
+  type ComponentizableCartLine,
   type CartMutationResult,
   type StorefrontError,
   type CartLineInput,
@@ -10,6 +12,7 @@ import {
   type CartInput,
   type Attribute,
   decodeCartResponse,
+  decodeCartBundleLinesResponse,
   decodeCartCreateResponse,
   decodeCartLinesAddResponse,
   decodeCartLinesUpdateResponse,
@@ -22,6 +25,7 @@ import {
 } from "../generated/types";
 import {
   GET_CART,
+  GET_CART_BUNDLE_LINES,
   CART_CREATE,
   CART_LINES_ADD,
   CART_LINES_UPDATE,
@@ -43,6 +47,28 @@ import {
   CART_GIFT_CARD_CODES_ADD_WITHOUT_CUSTOMER_SCOPE,
 } from "../queries";
 
+function keepBundleLines(data: unknown): unknown {
+  if (!isJSON(data) || !isJSON(data.cart) || !isJSON(data.cart.lines)) {
+    return data;
+  }
+  const nodes: unknown = data.cart.lines.nodes;
+  if (!Array.isArray(nodes)) {
+    return data;
+  }
+  return {
+    ...data,
+    cart: {
+      ...data.cart,
+      lines: {
+        ...data.cart.lines,
+        nodes: nodes.filter(
+          (node: unknown) => isJSON(node) && node.__typename === "ComponentizableCartLine"
+        ),
+      },
+    },
+  };
+}
+
 export function createCartApi(executor: Executor): CartApi {
   return {
     get(cartId: string): Promise<APIResponse<Cart, StorefrontError[]>> {
@@ -50,6 +76,16 @@ export function createCartApi(executor: Executor): CartApi {
         GET_CART,
         { id: cartId },
         (data) => decodeCartResponse(data)?.cart ?? null
+      );
+    },
+
+    getBundleLines(
+      cartId: string
+    ): Promise<APIResponse<ComponentizableCartLine[], StorefrontError[]>> {
+      return executor.execute(
+        GET_CART_BUNDLE_LINES,
+        { id: cartId },
+        (data) => decodeCartBundleLinesResponse(keepBundleLines(data))?.cart?.lines.nodes ?? null
       );
     },
 
@@ -263,6 +299,9 @@ export function createCartApi(executor: Executor): CartApi {
 
 export type CartApi = {
   get: (cartId: string) => Promise<APIResponse<Cart, StorefrontError[]>>;
+  getBundleLines: (
+    cartId: string
+  ) => Promise<APIResponse<ComponentizableCartLine[], StorefrontError[]>>;
   create: (
     input?: Partial<CartInput>
   ) => Promise<APIResponse<CartMutationResult, StorefrontError[]>>;

@@ -341,6 +341,83 @@ export const GET_CART: string = `
   }
 `;
 
+export const COMPONENTIZABLE_CART_LINE_FRAGMENT: string = `
+  fragment ComponentizableCartLineFields on ComponentizableCartLine {
+    id
+    quantity
+    merchandise {
+      ... on ProductVariant {
+        id
+        title
+        sku
+        image {
+          url
+          altText
+        }
+        price {
+          ...MoneyFields
+        }
+        compareAtPrice {
+          ...MoneyFields
+        }
+        product {
+          id
+          handle
+          title
+          vendor
+        }
+        selectedOptions {
+          name
+          value
+        }
+      }
+    }
+    attributes {
+      key
+      value
+    }
+    cost {
+      totalAmount {
+        ...MoneyFields
+      }
+      subtotalAmount {
+        ...MoneyFields
+      }
+      amountPerQuantity {
+        ...MoneyFields
+      }
+      compareAtAmountPerQuantity {
+        ...MoneyFields
+      }
+    }
+    discountAllocations {
+      discountedAmount {
+        ...MoneyFields
+      }
+    }
+    lineComponents {
+      ...CartLineFields
+    }
+  }
+`;
+
+export const GET_CART_BUNDLE_LINES: string = `
+  ${MONEY_FRAGMENT}
+  ${CART_LINE_FRAGMENT}
+  ${COMPONENTIZABLE_CART_LINE_FRAGMENT}
+  query GetCartBundleLines($id: ID!) {
+    cart(id: $id) {
+      id
+      lines(first: 100) {
+        nodes {
+          __typename
+          ...ComponentizableCartLineFields
+        }
+      }
+    }
+  }
+`;
+
 // Queries and mutations without customer scope
 export const GET_CART_WITHOUT_CUSTOMER_SCOPE: string = `
   ${MONEY_FRAGMENT}

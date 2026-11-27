@@ -1162,6 +1162,152 @@ export function decodeCartLineParentType(rawInput: unknown): CartLineParentType 
 }
 
 /**
+ * @type { ComponentizableCartLine }
+ * @description A bundle line in the cart whose merchandise is made of component lines
+ */
+export type ComponentizableCartLine = {
+  /**
+   * @description Globally unique identifier
+   * @type { string }
+   * @memberof ComponentizableCartLine
+   */
+  id: string;
+  /**
+   * @description The quantity of the bundle
+   * @type { number }
+   * @memberof ComponentizableCartLine
+   */
+  quantity: number;
+  /**
+   * @description The bundle variant
+   * @type { Merchandise }
+   * @memberof ComponentizableCartLine
+   */
+  merchandise: Merchandise;
+  /**
+   * @type { Attribute[] }
+   * @memberof ComponentizableCartLine
+   */
+  attributes: Attribute[] | null;
+  /**
+   * @type { CartLineCost }
+   * @memberof ComponentizableCartLine
+   */
+  cost: CartLineCost;
+  /**
+   * @type { CartDiscountAllocation[] }
+   * @memberof ComponentizableCartLine
+   */
+  discountAllocations: CartDiscountAllocation[] | null;
+  /**
+   * @description The component lines that make up the bundle
+   * @type { CartLine[] }
+   * @memberof ComponentizableCartLine
+   */
+  lineComponents: CartLine[];
+};
+
+export function decodeComponentizableCartLine(rawInput: unknown): ComponentizableCartLine | null {
+  if (isJSON(rawInput)) {
+    const decodedId = decodeString(rawInput["id"]);
+    const decodedQuantity = decodeNumber(rawInput["quantity"]);
+    const decodedMerchandise = decodeMerchandise(rawInput["merchandise"]);
+    const decodedAttributes = decodeArray(rawInput["attributes"], decodeAttribute);
+    const decodedCost = decodeCartLineCost(rawInput["cost"]);
+    const decodedDiscountAllocations = decodeArray(
+      rawInput["discountAllocations"],
+      decodeCartDiscountAllocation
+    );
+    const decodedLineComponents = decodeArray(rawInput["lineComponents"], decodeCartLine);
+
+    if (
+      decodedId === null ||
+      decodedQuantity === null ||
+      decodedMerchandise === null ||
+      decodedCost === null ||
+      decodedLineComponents === null
+    ) {
+      return null;
+    }
+
+    return {
+      id: decodedId,
+      quantity: decodedQuantity,
+      merchandise: decodedMerchandise,
+      attributes: decodedAttributes,
+      cost: decodedCost,
+      discountAllocations: decodedDiscountAllocations,
+      lineComponents: decodedLineComponents,
+    };
+  }
+  return null;
+}
+
+/**
+ * @type { ComponentizableCartLineConnection }
+ * @description List of bundle lines in a cart
+ */
+export type ComponentizableCartLineConnection = {
+  /**
+   * @type { ComponentizableCartLine[] }
+   * @memberof ComponentizableCartLineConnection
+   */
+  nodes: ComponentizableCartLine[];
+};
+
+export function decodeComponentizableCartLineConnection(
+  rawInput: unknown
+): ComponentizableCartLineConnection | null {
+  if (isJSON(rawInput)) {
+    const decodedNodes = decodeArray(rawInput["nodes"], decodeComponentizableCartLine);
+
+    if (decodedNodes === null) {
+      return null;
+    }
+
+    return {
+      nodes: decodedNodes,
+    };
+  }
+  return null;
+}
+
+/**
+ * @type { CartBundleLines }
+ * @description A cart narrowed to its bundle lines
+ */
+export type CartBundleLines = {
+  /**
+   * @description Globally unique identifier
+   * @type { string }
+   * @memberof CartBundleLines
+   */
+  id: string;
+  /**
+   * @type { ComponentizableCartLineConnection }
+   * @memberof CartBundleLines
+   */
+  lines: ComponentizableCartLineConnection;
+};
+
+export function decodeCartBundleLines(rawInput: unknown): CartBundleLines | null {
+  if (isJSON(rawInput)) {
+    const decodedId = decodeString(rawInput["id"]);
+    const decodedLines = decodeComponentizableCartLineConnection(rawInput["lines"]);
+
+    if (decodedId === null || decodedLines === null) {
+      return null;
+    }
+
+    return {
+      id: decodedId,
+      lines: decodedLines,
+    };
+  }
+  return null;
+}
+
+/**
  * @type { Merchandise }
  * @description The merchandise in a cart line (ProductVariant)
  */

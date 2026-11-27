@@ -58,6 +58,13 @@ Responses:
       cart:
         $ref: './types/cart.yaml#/Cart/Cart'
 
+  CartBundleLinesResponse:
+    type: object
+    description: 'GraphQL response containing the bundle lines of a cart'
+    properties:
+      cart:
+        $ref: './types/cart.yaml#/Cart/CartBundleLines'
+
   CartCreateResponse:
     type: object
     description: 'GraphQL response for cartCreate mutation'

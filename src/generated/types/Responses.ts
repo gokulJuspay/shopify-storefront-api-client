@@ -12,7 +12,14 @@ import {
   type CollectionConnection,
   decodeCollectionConnection,
 } from "./Collections";
-import { type Cart, decodeCart, type CartMutationResult, decodeCartMutationResult } from "./Cart";
+import {
+  type Cart,
+  decodeCart,
+  type CartBundleLines,
+  decodeCartBundleLines,
+  type CartMutationResult,
+  decodeCartMutationResult,
+} from "./Cart";
 import {
   type Customer,
   decodeCustomer,
@@ -225,6 +232,29 @@ export type CartResponse = {
 export function decodeCartResponse(rawInput: unknown): CartResponse | null {
   if (isJSON(rawInput)) {
     const decodedCart = decodeCart(rawInput["cart"]);
+
+    return {
+      cart: decodedCart,
+    };
+  }
+  return null;
+}
+
+/**
+ * @type { CartBundleLinesResponse }
+ * @description GraphQL response containing the bundle lines of a cart
+ */
+export type CartBundleLinesResponse = {
+  /**
+   * @type { CartBundleLines }
+   * @memberof CartBundleLinesResponse
+   */
+  cart: CartBundleLines | null;
+};
+
+export function decodeCartBundleLinesResponse(rawInput: unknown): CartBundleLinesResponse | null {
+  if (isJSON(rawInput)) {
+    const decodedCart = decodeCartBundleLines(rawInput["cart"]);
 
     return {
       cart: decodedCart,
